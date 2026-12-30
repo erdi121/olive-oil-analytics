@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Built by the pipeline
+data/warehouse.duckdb*
+dbt/target/
+dbt/logs/
+dbt/.user.yml
+logs/
+
+# Power BI keeps local settings and a data cache next to the project
+**/.pbi/
+
+# Editors
+.vscode/
+.idea/

@@ -1,0 +1,7 @@
+# Only what the web dashboard needs, for Streamlit Community Cloud.
+# To build the warehouse as well, use: pip install -e .
+duckdb==2.0.1
+numpy==2.6.0
+pandas==3.1.2
+plotly==7.3.0
+streamlit==1.69.0

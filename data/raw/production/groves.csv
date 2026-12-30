@@ -1,0 +1,17 @@
+grove_code,name,area,variety,hectares,trees,planted_year,irrigated,distance_km
+G01,Kodra e Madhe,Vlorë,Kalinjot,18.0,2900,1974,false,9
+G02,Bregu i Diellit,Vlorë,Kalinjot,14.5,2350,1981,false,14
+G03,Gurra,Vlorë,Frantoio,9.0,2700,2011,true,11
+G04,Lugina,Vlorë,Leccino,7.5,2300,2012,true,17
+G05,Rrapi,Himarë,Kalinjot,11.0,1500,1962,false,64
+G06,Shkëmbi i Bardhë,Himarë,Kalinjot,8.5,1180,1958,false,71
+G07,Përroi,Sarandë,Kalinjot,12.0,1900,1979,false,112
+G08,Livadhi,Sarandë,Frantoio,10.0,3000,2014,true,118
+G09,Fusha e Re,Fier,Leccino,12.0,3700,2015,true,38
+G10,Arat e Poshtme,Fier,Frantoio,11.5,3500,2013,true,44
+G11,Ura,Fier,Kalinjot,9.5,1700,1986,false,41
+G12,Kisha e Vjetër,Berat,Kalinjot,10.5,1650,1969,false,76
+G13,Maja,Berat,Ulliri i Bardhë i Tiranës,9.0,1500,1983,false,82
+G14,Vreshta,Berat,Leccino,6.5,2000,2016,true,73
+G15,Burimi,Elbasan,Kokërrmadhi i Elbasanit,10.0,1550,1977,false,121
+G16,Shtegu,Elbasan,Ulliri i Bardhë i Tiranës,8.5,1400,1984,false,126
