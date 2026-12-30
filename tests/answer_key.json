@@ -1,0 +1,10 @@
+{
+  "country_spellings_corrected": 1875,
+  "deliveries_weighed_in_tonnes": 6,
+  "deliveries_with_impossible_harvest_time": 4,
+  "lab_acidity_decimal_slips": 5,
+  "lab_results_missing": 17,
+  "product_codes_corrected": 86,
+  "sales_lines_exported_twice": 102,
+  "test_invoice_lines": 3
+}
