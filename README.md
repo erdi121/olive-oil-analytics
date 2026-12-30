@@ -26,18 +26,19 @@ Kodra Estate is an invented company and all data is simulated.
 ## How it works
 
 ```mermaid
-flowchart LR
-    A["Production app<br>CSV files"] --> R
-    B["Accounting program<br>monthly exports, two layouts"] --> R
-    C["Spreadsheets<br>customers, prices, costs"] --> R
-    R[("raw<br>unchanged text")] --> S["staging<br>cleaned, one rule per problem"]
-    S --> I["intermediate<br>joined, graded, costed"]
-    I --> M[("marts<br>star schema")]
-    M --> F["demand forecast"]
-    M --> D["Web dashboard"]
-    M --> P["Power BI report"]
-    F --> D
-    F --> P
+flowchart TB
+    A["Production app<br>CSV files"] --> W
+    B["Accounting<br>monthly exports"] --> W
+    C["Spreadsheets<br>customers, prices"] --> W
+    subgraph W["Warehouse, built with dbt in DuckDB"]
+        direction LR
+        R["raw<br>unchanged"] --> S["staging<br>cleaned"] --> I["intermediate<br>joined, costed"] --> M["marts<br>star schema"]
+    end
+    W --> F["Demand forecast"]
+    W --> D["Web dashboard"]
+    W --> P["Power BI report"]
+    W ~~~ X[" "]
+    style X fill:none,stroke:none
 ```
 
 The production files have the same tables as the export of
@@ -45,20 +46,17 @@ The production files have the same tables as the export of
 
 ### The star schema
 
-```mermaid
-erDiagram
-    dim_date ||--o{ fct_sales : invoice_date
-    dim_customer ||--o{ fct_sales : customer_key
-    dim_product ||--o{ fct_sales : sku
-    dim_customer ||--o{ fct_orders : customer_key
-    dim_date ||--o{ fct_orders : invoice_date
-    dim_date ||--o{ fct_batches : pressed_date
-    dim_date ||--o{ fct_deliveries : received_date
-    dim_grove ||--o{ fct_deliveries : grove_code
-    dim_grove ||--o{ fct_grove_sales : grove_code
-    dim_date ||--o{ fct_grove_sales : month_start
-    dim_date ||--o{ fct_stock_month_end : counted_on
-```
+Six fact tables share four dimensions, so a filter on a customer or a year works everywhere it makes
+sense.
+
+| Fact table | One row per | Date | Customer | Product | Grove |
+|---|---|:---:|:---:|:---:|:---:|
+| `fct_sales` | invoice line | ✓ | ✓ | ✓ | |
+| `fct_orders` | invoice | ✓ | ✓ | | |
+| `fct_deliveries` | truck of olives | ✓ | | | ✓ |
+| `fct_batches` | pressing batch | ✓ | | | |
+| `fct_grove_sales` | grove and month | ✓ | | | ✓ |
+| `fct_stock_month_end` | tank or product at month end | ✓ | | | |
 
 ## Run it
 
