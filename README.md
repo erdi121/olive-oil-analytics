@@ -7,7 +7,10 @@ systems to clear answers about quality, margin and stock.
 
 Built with Python, SQL, dbt, DuckDB, Streamlit and Power BI.
 
-![Overview page: net sales rose 24% and the margin grew from 33% to 49%](docs/images/overview.png)
+**[Open the live dashboard](https://kodra-estate.streamlit.app)**. If it is asleep, wake it with the
+button on the page and wait a moment.
+
+[![Overview page: net sales rose 24% and the margin grew from 33% to 49%](docs/images/overview.png)](https://kodra-estate.streamlit.app)
 
 Kodra Estate is an invented company and all data is simulated.
 
