@@ -1,0 +1,43 @@
+/// Net sales per month, followed back from the bottle to the grove.
+table 'Grove sales'
+	lineageTag: f77ea828-e75e-5ce8-a496-ab729e4233c0
+
+	column 'Grove sales month'
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: 9abb9453-0660-5841-9121-d5af856d311a
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Grove code'
+		dataType: string
+		isHidden
+		lineageTag: 2b589696-265c-5bb9-a35d-6643a8b757c6
+		summarizeBy: none
+		sourceColumn: grove_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Grove net sales EUR'
+		dataType: double
+		isHidden
+		lineageTag: d81151cf-7c29-5426-823b-0443e8718c4d
+		summarizeBy: none
+		sourceColumn: net_sales_eur
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Grove sales' = m
+		mode: import
+		source =
+				let
+				    Source = LoadMart("fct_grove_sales"),
+				    Kept = Table.SelectColumns(Source, {"month_start", "grove_code", "net_sales_eur"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"month_start", type date}, {"grove_code", type text}, {"net_sales_eur", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

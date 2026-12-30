@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Kodra Estate"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "fbeb34eb-645b-58dc-8646-a46de980cbb1"
+  }
+}

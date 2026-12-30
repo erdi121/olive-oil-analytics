@@ -1,0 +1,52 @@
+/// Expected litres of bottled oil per month.
+table Forecast
+	lineageTag: d27f2ca5-0400-5504-abfe-e1ad4eec1f67
+
+	column 'Forecast month'
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: cde4221a-0804-5fd3-a437-65ecb7895f8c
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Forecast litres'
+		dataType: double
+		isHidden
+		lineageTag: fe760dc5-3557-5fee-94f8-473a8a054702
+		summarizeBy: none
+		sourceColumn: litres
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Low litres'
+		dataType: double
+		isHidden
+		lineageTag: 62d8e626-cf7b-5df7-8cdd-451e5bf3d311
+		summarizeBy: none
+		sourceColumn: low_litres
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'High litres'
+		dataType: double
+		isHidden
+		lineageTag: 144ad17a-81a4-5a8e-9448-58c5c5251527
+		summarizeBy: none
+		sourceColumn: high_litres
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Forecast = m
+		mode: import
+		source =
+				let
+				    Source = LoadMart("forecast_demand"),
+				    Kept = Table.SelectColumns(Source, {"month_start", "litres", "low_litres", "high_litres"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"month_start", type date}, {"litres", type number}, {"low_litres", type number}, {"high_litres", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,93 @@
+{
+  "name": "KodraEstate.json",
+  "dataColors": [
+    "#2347B5",
+    "#B4BCC6",
+    "#5A8F14",
+    "#F08C1A",
+    "#A0489E",
+    "#2563B0",
+    "#EDA11C",
+    "#A63D2F"
+  ],
+  "foreground": "#18203A",
+  "foregroundNeutralSecondary": "#5B6475",
+  "background": "#FFFFFF",
+  "backgroundLight": "#F3F5F7",
+  "backgroundNeutral": "#D9DEE4",
+  "tableAccent": "#2347B5",
+  "good": "#5A8F14",
+  "neutral": "#EDA11C",
+  "bad": "#DC3C3D",
+  "maximum": "#2347B5",
+  "center": "#E6E9ED",
+  "minimum": "#DC3C3D",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 13,
+      "color": "#18203A"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#5B6475"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 24,
+      "color": "#18203A"
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 11,
+      "color": "#18203A"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": false
+          }
+        ],
+        "border": [
+          {
+            "show": false
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "title": [
+          {
+            "show": true,
+            "titleWrap": true,
+            "fontFamily": "Segoe UI Semibold",
+            "fontSize": 13,
+            "fontColor": {
+              "solid": {
+                "color": "#18203A"
+              }
+            }
+          }
+        ],
+        "subTitle": [
+          {
+            "titleWrap": true,
+            "fontFamily": "Segoe UI",
+            "fontSize": 10,
+            "fontColor": {
+              "solid": {
+                "color": "#5B6475"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

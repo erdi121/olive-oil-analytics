@@ -1,0 +1,140 @@
+/// One row per invoice or credit note line, in EUR without VAT.
+table Sales
+	lineageTag: 8ed3c5d0-6eff-5b3f-b5f1-de22da58afd0
+
+	column 'Invoice number'
+		dataType: string
+		lineageTag: 5bba5c1a-ccd2-5780-9843-11ec6e781738
+		summarizeBy: none
+		sourceColumn: invoice_no
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Document type'
+		dataType: string
+		lineageTag: f8714c8f-d8c0-569a-96a8-3e9ba12913e0
+		summarizeBy: none
+		sourceColumn: document_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Invoice date'
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: 887b8825-c870-5c42-8086-3987024076c1
+		summarizeBy: none
+		sourceColumn: invoice_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer key'
+		dataType: string
+		isHidden
+		lineageTag: 22162474-8dc1-571d-8eec-2a9a1acc6e61
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product code'
+		dataType: string
+		isHidden
+		lineageTag: fa201925-3e29-5494-9f32-bac90e143135
+		summarizeBy: none
+		sourceColumn: sku
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Units ordered'
+		dataType: int64
+		isHidden
+		lineageTag: e8b97644-3224-50a0-85af-505d3b229a30
+		summarizeBy: none
+		sourceColumn: units_ordered
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Units invoiced'
+		dataType: int64
+		isHidden
+		lineageTag: a1503505-b9f6-5603-bafa-884b2e117c8a
+		summarizeBy: none
+		sourceColumn: units
+
+		annotation SummarizationSetBy = Automatic
+
+	column Litres
+		dataType: double
+		isHidden
+		lineageTag: bac28ace-8352-50ec-bc74-478b4dda0715
+		summarizeBy: none
+		sourceColumn: litres
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'List value EUR'
+		dataType: double
+		isHidden
+		lineageTag: 3318b6f7-95a2-5f28-86d0-be55ba4e8441
+		summarizeBy: none
+		sourceColumn: list_value_eur
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Net sales EUR'
+		dataType: double
+		isHidden
+		lineageTag: 14cef886-9011-5362-83f1-c39ef6cb9033
+		summarizeBy: none
+		sourceColumn: net_sales_eur
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Oil cost EUR'
+		dataType: double
+		isHidden
+		lineageTag: 20da54bc-b8a4-5f1c-9640-3c2c874d2e0a
+		summarizeBy: none
+		sourceColumn: oil_cost_eur
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Packaging cost EUR'
+		dataType: double
+		isHidden
+		lineageTag: 1062d235-2e98-5535-9571-48483962bb78
+		summarizeBy: none
+		sourceColumn: packaging_cost_eur
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Freight cost EUR'
+		dataType: double
+		isHidden
+		lineageTag: a179aa84-655f-594e-96a8-7be91a60f604
+		summarizeBy: none
+		sourceColumn: freight_cost_eur
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Margin EUR'
+		dataType: double
+		isHidden
+		lineageTag: 8c641aad-878e-56f4-8d17-bf8a41bc663c
+		summarizeBy: none
+		sourceColumn: margin_eur
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    Source = LoadMart("fct_sales"),
+				    Kept = Table.SelectColumns(Source, {"invoice_no", "document_type", "invoice_date", "customer_key", "sku", "units_ordered", "units", "litres", "list_value_eur", "net_sales_eur", "oil_cost_eur", "packaging_cost_eur", "freight_cost_eur", "margin_eur"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"invoice_no", type text}, {"document_type", type text}, {"invoice_date", type date}, {"customer_key", type text}, {"sku", type text}, {"units_ordered", Int64.Type}, {"units", Int64.Type}, {"litres", type number}, {"list_value_eur", type number}, {"net_sales_eur", type number}, {"oil_cost_eur", type number}, {"packaging_cost_eur", type number}, {"freight_cost_eur", type number}, {"margin_eur", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

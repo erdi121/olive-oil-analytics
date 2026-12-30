@@ -1,0 +1,306 @@
+/// All calculations of the model, grouped in folders.
+table Measures
+	lineageTag: 5273ae70-f2cf-560b-b64c-5899174c7cac
+
+	/// Invoiced amount without VAT, credit notes included, in EUR.
+	measure 'Net sales' = SUM ( Sales[Net sales EUR] )
+		formatString: \€#,0;-\€#,0;\€#,0
+		displayFolder: Sales
+		lineageTag: be8c130c-8148-555e-ac47-8dfefd31a081
+
+	/// Litres on invoices minus credit notes.
+	measure 'Litres sold' = SUM ( Sales[Litres] )
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: 12614643-819d-5571-b8fe-ea29373a7f5e
+
+	/// Average net price per litre.
+	measure 'Price per litre' = DIVIDE ( [Net sales], [Litres sold] )
+		formatString: \€#,0.00;-\€#,0.00;\€#,0.00
+		displayFolder: Sales
+		lineageTag: a3b92ac4-c4f2-5fc1-8f6e-966ec43ca8ef
+
+	/// Units shipped as a share of units ordered.
+	measure 'Orders filled' =
+			DIVIDE (
+			    CALCULATE ( SUM ( Sales[Units invoiced] ), Sales[Document type] = "Invoice" ),
+			    SUM ( Sales[Units ordered] )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Sales
+		lineageTag: e22141cc-3cf7-5c2d-9841-16181c4bade1
+
+	/// Net sales minus oil, packaging and freight.
+	measure Margin = SUM ( Sales[Margin EUR] )
+		formatString: \€#,0;-\€#,0;\€#,0
+		displayFolder: Margin
+		lineageTag: e7ac9c30-dfd6-5491-a737-12f79c0af7ce
+
+	/// Margin as a share of net sales.
+	measure 'Margin %' = DIVIDE ( [Margin], [Net sales] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Margin
+		lineageTag: 4f8021a3-6bf0-5ab5-aed8-a9e3d5c0ec58
+
+	/// Invoices with a margin below zero.
+	measure 'Orders losing money' = CALCULATE ( COUNTROWS ( Orders ), Orders[Loses money] = TRUE () )
+		formatString: #,0
+		displayFolder: Margin
+		lineageTag: 8daf8cb4-1c6f-515a-ab87-ac0fd576eafe
+
+	/// Number of invoices.
+	measure 'Order count' = COUNTROWS ( Orders )
+		formatString: #,0
+		displayFolder: Margin
+		lineageTag: 77a326bd-bc1b-5d09-b63b-9c2f57cbbc75
+
+	/// Margin of whole invoices, for the order size chart.
+	measure 'Order margin %' = DIVIDE ( SUM ( Orders[Order margin EUR] ), SUM ( Orders[Order net sales EUR] ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Margin
+		lineageTag: c4c5251f-6742-52ef-ab96-c14325568ba1
+
+	/// Net sales of the same days one year earlier. A running year is compared up to its last day with data. Empty when the earlier period is not completely in the data.
+	measure 'Net sales last year' =
+			VAR LastDay = CALCULATE ( MAX ( Stock[Counted on] ), REMOVEFILTERS () )
+			VAR FirstDay = CALCULATE ( MIN ( Sales[Invoice date] ), REMOVEFILTERS () )
+			VAR Days = FILTER ( VALUES ( 'Date'[Date] ), 'Date'[Date] <= LastDay )
+			VAR Before = SAMEPERIODLASTYEAR ( Days )
+			RETURN
+			    IF (
+			        MINX ( Before, 'Date'[Date] ) >= FirstDay,
+			        CALCULATE ( [Net sales], REMOVEFILTERS ( 'Date' ), Before )
+			    )
+		formatString: \€#,0;-\€#,0;\€#,0
+		displayFolder: Against last year
+		lineageTag: c1524d8b-60ee-567d-9125-af5a3024b42e
+
+	/// Litres of the same days one year earlier.
+	measure 'Litres sold last year' =
+			VAR LastDay = CALCULATE ( MAX ( Stock[Counted on] ), REMOVEFILTERS () )
+			VAR FirstDay = CALCULATE ( MIN ( Sales[Invoice date] ), REMOVEFILTERS () )
+			VAR Days = FILTER ( VALUES ( 'Date'[Date] ), 'Date'[Date] <= LastDay )
+			VAR Before = SAMEPERIODLASTYEAR ( Days )
+			RETURN
+			    IF (
+			        MINX ( Before, 'Date'[Date] ) >= FirstDay,
+			        CALCULATE ( [Litres sold], REMOVEFILTERS ( 'Date' ), Before )
+			    )
+		formatString: #,0
+		displayFolder: Against last year
+		lineageTag: c4d5d0a2-cb2a-543f-9dff-d0530fcee1f7
+
+	/// Change against the same days one year earlier.
+	measure 'Net sales growth' = DIVIDE ( [Net sales] - [Net sales last year], [Net sales last year] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Against last year
+		lineageTag: 7e716cec-a0c2-5f27-9b40-7a33a9398995
+
+	/// More or fewer litres, at last year's average price.
+	measure 'Volume effect' =
+			( [Litres sold] - [Litres sold last year] )
+			    * DIVIDE ( [Net sales last year], [Litres sold last year] )
+		formatString: \€#,0;-\€#,0;\€#,0
+		displayFolder: Against last year
+		lineageTag: 21ae7ccf-0817-5e35-acc5-0e9f601cbb48
+
+	/// The same product in the same channel sold for more or less per litre.
+	measure 'Price effect' =
+			SUMX (
+			    SUMMARIZE ( Sales, Product[Product code], Customer[Channel] ),
+			    VAR LitresNow = [Litres sold]
+			    VAR LitresBefore = [Litres sold last year]
+			    VAR PriceNow = DIVIDE ( [Net sales], LitresNow )
+			    VAR PriceBefore = DIVIDE ( [Net sales last year], LitresBefore )
+			    RETURN
+			        IF ( LitresBefore > 0, LitresNow * ( PriceNow - PriceBefore ) )
+			)
+		formatString: \€#,0;-\€#,0;\€#,0
+		displayFolder: Against last year
+		lineageTag: 2468165c-6a2d-54c4-abd2-fde9ffa899e3
+
+	/// A shift towards dearer or cheaper products and channels.
+	measure 'Mix effect' = [Net sales] - [Net sales last year] - [Volume effect] - [Price effect]
+		formatString: \€#,0;-\€#,0;\€#,0
+		displayFolder: Against last year
+		lineageTag: 1b879494-4b17-5703-8701-a18aa977a6fb
+
+	/// Share of the tested oil that was graded extra virgin, by litres.
+	measure 'Extra virgin share' =
+			DIVIDE (
+			    CALCULATE ( SUM ( Batches[Oil litres] ), Batches[Oil grade] = "Extra virgin" ),
+			    CALCULATE ( SUM ( Batches[Oil litres] ), Batches[Oil grade] <> "Not tested" )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Quality
+		lineageTag: dca90c46-2c72-59e8-ac25-fda5a93ae9ff
+
+	/// Share of the tested batches that were graded extra virgin.
+	measure 'Extra virgin batches' =
+			DIVIDE (
+			    CALCULATE ( COUNTROWS ( Batches ), Batches[Oil grade] = "Extra virgin" ),
+			    CALCULATE ( COUNTROWS ( Batches ), Batches[Oil grade] <> "Not tested" )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Quality
+		lineageTag: 3cf4babe-43d5-5c0c-aa6a-45c824e07b9c
+
+	/// Tonnes of olives.
+	measure 'Olives pressed (t)' = DIVIDE ( SUM ( Batches[Olives kg] ), 1000 )
+		formatString: #,0
+		displayFolder: Quality
+		lineageTag: e6edcd10-d7c5-5f25-8d6b-445bfc437f8a
+
+	/// Litres of oil.
+	measure 'Oil pressed (l)' = SUM ( Batches[Oil litres] )
+		formatString: #,0
+		displayFolder: Quality
+		lineageTag: 517c4c68-e4fb-5fc0-9f46-2f18203ba3f7
+
+	/// Kilograms of oil per kilogram of olives.
+	measure 'Oil yield' = DIVIDE ( SUM ( Batches[Oil kg] ), SUM ( Batches[Olives kg] ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Quality
+		lineageTag: 5b525e9c-a15c-54a7-b3e6-83774c82bb02
+
+	/// Median hours from picking to pressing.
+	measure 'Usual wait (h)' = MEDIAN ( Batches[Hours to press] )
+		formatString: #,0.0
+		displayFolder: Quality
+		lineageTag: 6c187c38-b7cb-53c4-8c31-bd69f2fa169e
+
+	/// Average acidity of the batches, in percent.
+	measure 'Average acidity' = AVERAGE ( Batches[Acidity] )
+		formatString: 0.00
+		displayFolder: Quality
+		lineageTag: 93205cfd-aa1d-5c9d-b83f-aa8f215ddb12
+
+	/// Average hours from picking to pressing.
+	measure 'Average hours to press' = AVERAGE ( Batches[Hours to press] )
+		formatString: #,0.0
+		displayFolder: Quality
+		lineageTag: 123be02e-c289-5bee-882d-2e54ec5eb373
+
+	/// Litres at the last count in the selected period. Stock is never added up over months.
+	measure 'Stock (l)' =
+			VAR LastCount = MAX ( Stock[Counted on] )
+			RETURN
+			    CALCULATE ( SUM ( Stock[Counted litres] ), Stock[Counted on] = LastCount )
+		formatString: #,0
+		displayFolder: Stock
+		lineageTag: 6a648189-bb21-5058-bb37-703be793b0d5
+
+	/// Extra virgin oil in tanks and bottles at the last count in the selected period.
+	measure 'Extra virgin stock (l)' =
+			CALCULATE (
+			    [Stock (l)],
+			    Stock[Stock oil type] IN { "Extra virgin", "Extra virgin, early harvest" }
+			)
+		formatString: #,0
+		displayFolder: Stock
+		lineageTag: 989a0ae8-0371-5bef-bf0b-5b0b020b75c2
+
+	/// Projected extra virgin stock at month end. Zero means the cellar is empty.
+	measure 'Projected stock (l)' =
+			VAR Projected = SUM ( Outlook[Projected litres] )
+			RETURN
+			    IF ( NOT ISBLANK ( Projected ), MAX ( Projected, 0 ) )
+		formatString: #,0
+		displayFolder: Stock
+		lineageTag: cc5b5398-11ab-5c1e-a0c0-12dbcd57f4f8
+
+	/// Litres missing at the end of the projection.
+	measure 'Shortage (l)' =
+			VAR LastMonth = CALCULATE ( MAX ( Outlook[Outlook month] ), REMOVEFILTERS ( 'Date' ) )
+			VAR Balance =
+			    CALCULATE (
+			        SUM ( Outlook[Projected litres] ),
+			        REMOVEFILTERS ( 'Date' ),
+			        Outlook[Outlook month] = LastMonth
+			    )
+			RETURN
+			    MAX ( - Balance, 0 )
+		formatString: #,0
+		displayFolder: Stock
+		lineageTag: 28db5e23-534e-59aa-9891-6efdc7f3a289
+
+	/// Expected litres of bottled oil.
+	measure 'Demand forecast (l)' = SUM ( Forecast[Forecast litres] )
+		formatString: #,0
+		displayFolder: Stock
+		lineageTag: d9774457-bf1a-54fe-89fd-5f685fec2895
+
+	/// Litres customers ordered in bottles and tins, also when stock ran out.
+	measure 'Bottled oil ordered (l)' =
+			CALCULATE (
+			    SUMX ( Sales, Sales[Units ordered] * RELATED ( Product[Litres per unit] ) ),
+			    Product[Pack] <> "Bulk"
+			)
+		formatString: #,0
+		displayFolder: Stock
+		lineageTag: 25f9c9fd-fdc7-5177-bf52-03656357046f
+
+	/// Sales followed back to the groves, divided by their area.
+	measure 'Net sales per hectare' = DIVIDE ( SUM ( 'Grove sales'[Grove net sales EUR] ), SUM ( Grove[Hectares] ) )
+		formatString: \€#,0;-\€#,0;\€#,0
+		displayFolder: Groves
+		lineageTag: 4a644c85-f401-5d64-9fc4-589d8d03678b
+
+	/// The answer of the overview page, used as a chart title.
+	measure 'Overview headline' =
+			VAR Growth = [Net sales growth]
+			VAR Amount = FORMAT ( DIVIDE ( [Net sales], 1000000 ), "0.00" )
+			RETURN
+			    IF (
+			        ISBLANK ( Growth ),
+			        "Net sales were €" & Amount & "M",
+			        "Net sales " & IF ( Growth >= 0, "rose ", "fell " )
+			            & FORMAT ( ABS ( Growth ), "0%" ) & " to €" & Amount & "M"
+			    )
+		displayFolder: Headlines
+		lineageTag: ea0c2016-cdfc-57c9-8349-26317e114cb9
+
+	/// The answer of the quality page, used as a chart title.
+	measure 'Quality headline' =
+			VAR Slow =
+			    CALCULATE ( [Extra virgin batches], Batches[Waiting time] = "Over 48 h" )
+			RETURN
+			    "After two days of waiting, only " & FORMAT ( Slow, "0%" ) & " of batches are extra virgin"
+		displayFolder: Headlines
+		lineageTag: 8c6e7238-ff65-59fc-9104-832d540b935f
+
+	/// The answer of the margin page, used as a chart title.
+	measure 'Order size headline' =
+			FORMAT ( [Orders losing money], "#,0" ) & " of " & FORMAT ( [Order count], "#,0" )
+			    & " orders from far markets lost money"
+		displayFolder: Headlines
+		lineageTag: ab3699db-b4f0-5e8c-80c8-dada61cb24cb
+
+	/// The answer of the stock page, used as a chart title.
+	measure 'Stock headline' =
+			IF (
+			    [Shortage (l)] > 0,
+			    "Before the next harvest, " & FORMAT ( [Shortage (l)], "#,0" ) & " litres will be missing",
+			    "The oil lasts until the next harvest"
+			)
+		displayFolder: Headlines
+		lineageTag: 59a3cbb1-a4a8-5e2f-8c93-a2a58fdc235c
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: cf535c29-c5fe-53cb-890f-af1296a96691
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Placeholder = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,86 @@
+/// One row per invoice, to see which orders lose money.
+table Orders
+	lineageTag: 68778ba5-1b91-5a06-9ebc-1bc117a4cbe9
+
+	column 'Invoice number'
+		dataType: string
+		lineageTag: 92ecc141-3090-54aa-9c14-e9505527814d
+		summarizeBy: none
+		sourceColumn: invoice_no
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Invoice date'
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: 6e2970bd-1c72-5671-b925-ea82c4eaa5d3
+		summarizeBy: none
+		sourceColumn: invoice_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer key'
+		dataType: string
+		isHidden
+		lineageTag: 2fce4af1-6fd5-5e02-aba7-113269cacf93
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order net sales EUR'
+		dataType: double
+		isHidden
+		lineageTag: 9a67e645-9f7e-57a0-90a7-154e7a1ef728
+		summarizeBy: none
+		sourceColumn: net_sales_eur
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order margin EUR'
+		dataType: double
+		isHidden
+		lineageTag: 6d32a9a7-b9b7-5908-872e-20380e19f4b0
+		summarizeBy: none
+		sourceColumn: margin_eur
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Loses money'
+		dataType: boolean
+		lineageTag: a1ff4371-557f-5ac8-9620-89c81eae6eba
+		summarizeBy: none
+		sourceColumn: loses_money
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order size'
+		dataType: string
+		lineageTag: ff7c71a5-691c-5e2f-93f8-91581a7c5678
+		summarizeBy: none
+		sourceColumn: order_size
+		sortByColumn: 'Order size order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order size order'
+		dataType: int64
+		isHidden
+		lineageTag: 6b71d6f8-a4f3-5953-8cda-73097669bcd5
+		summarizeBy: none
+		sourceColumn: order_size_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Orders = m
+		mode: import
+		source =
+				let
+				    Source = LoadMart("fct_orders"),
+				    Kept = Table.SelectColumns(Source, {"invoice_no", "invoice_date", "customer_key", "net_sales_eur", "margin_eur", "loses_money", "order_size", "order_size_order"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"invoice_no", type text}, {"invoice_date", type date}, {"customer_key", type text}, {"net_sales_eur", type number}, {"margin_eur", type number}, {"loses_money", type logical}, {"order_size", type text}, {"order_size_order", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

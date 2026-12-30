@@ -1,0 +1,130 @@
+/// One row per pressing batch, with process settings and lab result.
+table Batches
+	lineageTag: 78c37d48-6b55-547f-88bb-9c0f36c9fad0
+
+	column 'Batch number'
+		dataType: string
+		lineageTag: 3fa03663-38c8-5910-bf56-0b0779716b67
+		summarizeBy: none
+		sourceColumn: batch_no
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Pressed date'
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: 08dfbe6b-b48a-59db-b077-bfcc3b720941
+		summarizeBy: none
+		sourceColumn: pressed_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Olive variety'
+		dataType: string
+		lineageTag: 68028234-d77f-5a1b-8c57-87fc77f1eb7c
+		summarizeBy: none
+		sourceColumn: variety
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Olives kg'
+		dataType: double
+		isHidden
+		lineageTag: 635f5165-8c09-5bea-bd26-02a1dc72d2ce
+		summarizeBy: none
+		sourceColumn: olives_kg
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Oil litres'
+		dataType: int64
+		isHidden
+		lineageTag: 4ae65c31-0b55-5c89-9da9-24a78e8bd2ee
+		summarizeBy: none
+		sourceColumn: oil_litres
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Oil kg'
+		dataType: double
+		isHidden
+		lineageTag: f042da19-0ec9-5202-9cad-483bc3f4146e
+		summarizeBy: none
+		sourceColumn: oil_kg
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Hours to press'
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 4434e42d-6ae7-555a-8e24-5d6aff59b548
+		summarizeBy: none
+		sourceColumn: hours_to_press
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Waiting time'
+		dataType: string
+		lineageTag: 2064e581-abba-50a6-a3d2-069e98b7bc9e
+		summarizeBy: none
+		sourceColumn: waiting_time
+		sortByColumn: 'Waiting time order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Waiting time order'
+		dataType: int64
+		isHidden
+		lineageTag: cd2dbb10-9e46-51c3-a734-749ab010abca
+		summarizeBy: none
+		sourceColumn: waiting_time_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Paste temperature'
+		dataType: double
+		formatString: 0.0
+		lineageTag: 0c492b8b-0e66-5c3a-82cd-b6ff22af6e12
+		summarizeBy: none
+		sourceColumn: malaxing_temp_c
+
+		annotation SummarizationSetBy = Automatic
+
+	column Acidity
+		dataType: double
+		formatString: 0.00
+		lineageTag: 4c6da694-829b-529b-9eb1-5ee675728c0e
+		summarizeBy: none
+		sourceColumn: acidity_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column Polyphenols
+		dataType: int64
+		formatString: #,0
+		lineageTag: 25207e9c-3a10-5276-af7d-a4819c49752d
+		summarizeBy: none
+		sourceColumn: polyphenols_mg_kg
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Oil grade'
+		dataType: string
+		lineageTag: aa5f74e0-07a2-5fa8-94fa-51c3f1a65d6a
+		summarizeBy: none
+		sourceColumn: oil_grade
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Batches = m
+		mode: import
+		source =
+				let
+				    Source = LoadMart("fct_batches"),
+				    Kept = Table.SelectColumns(Source, {"batch_no", "pressed_date", "variety", "olives_kg", "oil_litres", "oil_kg", "hours_to_press", "waiting_time", "waiting_time_order", "malaxing_temp_c", "acidity_pct", "polyphenols_mg_kg", "oil_grade"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"batch_no", type text}, {"pressed_date", type date}, {"variety", type text}, {"olives_kg", type number}, {"oil_litres", Int64.Type}, {"oil_kg", type number}, {"hours_to_press", type number}, {"waiting_time", type text}, {"waiting_time_order", Int64.Type}, {"malaxing_temp_c", type number}, {"acidity_pct", type number}, {"polyphenols_mg_kg", Int64.Type}, {"oil_grade", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

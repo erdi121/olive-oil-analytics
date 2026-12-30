@@ -1,0 +1,59 @@
+/// Litres per tank and bottled product at each month end. Never add up over months.
+table Stock
+	lineageTag: 850527d6-28d2-567d-819c-071e4a8e6736
+
+	column 'Counted on'
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: 969cd9a1-0784-5a49-b46e-c4b0643b3275
+		summarizeBy: none
+		sourceColumn: counted_on
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Stock type'
+		dataType: string
+		lineageTag: d89be469-7adf-5219-a4e3-e8bb4f610a8e
+		summarizeBy: none
+		sourceColumn: stock_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Stock oil type'
+		dataType: string
+		lineageTag: 287f3d94-0d48-5bdf-84db-39935f7181ef
+		summarizeBy: none
+		sourceColumn: oil_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Counted litres'
+		dataType: double
+		isHidden
+		lineageTag: 80d185ab-8361-5dd1-bc76-203227b87a9d
+		summarizeBy: none
+		sourceColumn: counted_litres
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Book litres'
+		dataType: double
+		isHidden
+		lineageTag: 1694eb04-6da6-5eae-90e9-477992853bba
+		summarizeBy: none
+		sourceColumn: book_litres
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Stock = m
+		mode: import
+		source =
+				let
+				    Source = LoadMart("fct_stock_month_end"),
+				    Kept = Table.SelectColumns(Source, {"counted_on", "stock_type", "oil_type", "counted_litres", "book_litres"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"counted_on", type date}, {"stock_type", type text}, {"oil_type", type text}, {"counted_litres", type number}, {"book_litres", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

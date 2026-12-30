@@ -1,0 +1,18 @@
+/// Where the Parquet files are. Use the web address of the data/marts folder, or a folder on this computer.
+expression DataFolder = "https://raw.githubusercontent.com/erdi121/olive-oil-analytics/main/data/marts" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 4936c3a2-3ab4-5ebf-85c3-d0c91863eac6
+
+	annotation PBI_ResultType = Text
+
+/// Reads one mart from the web address or the folder in DataFolder.
+expression LoadMart =
+		let
+		    LoadMart = (mart as text) as table =>
+		        if Text.StartsWith(DataFolder, "http")
+		        then Parquet.Document(Web.Contents(DataFolder & "/" & mart & ".parquet"))
+		        else Parquet.Document(File.Contents(DataFolder & "\" & mart & ".parquet"))
+		in
+		    LoadMart
+	lineageTag: e280db68-94c3-56a1-a7e2-aed33ed05695
+
+	annotation PBI_ResultType = Function

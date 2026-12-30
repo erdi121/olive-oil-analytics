@@ -1,0 +1,56 @@
+/// Bottles, tins and bulk oil.
+table Product
+	lineageTag: bad2f1e0-9dfd-592d-9b66-2422aa5ce78e
+
+	column 'Product code'
+		dataType: string
+		lineageTag: c6e95d3e-1712-5aa0-a0ca-97d70b240501
+		summarizeBy: none
+		sourceColumn: sku
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product
+		dataType: string
+		lineageTag: bc98a345-b0de-523b-8ef8-0b866073cf5f
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Oil type'
+		dataType: string
+		lineageTag: 0e5df32b-9cdd-5310-9888-4d5325ee953c
+		summarizeBy: none
+		sourceColumn: oil_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column Pack
+		dataType: string
+		lineageTag: 1893b93f-bf3f-56cc-9b37-a6b63356697c
+		summarizeBy: none
+		sourceColumn: pack
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Litres per unit'
+		dataType: double
+		formatString: 0.00
+		lineageTag: 0cff0f24-f709-5081-bca1-4519b4997528
+		summarizeBy: none
+		sourceColumn: litres_per_unit
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Product = m
+		mode: import
+		source =
+				let
+				    Source = LoadMart("dim_product"),
+				    Kept = Table.SelectColumns(Source, {"sku", "product_name", "oil_type", "pack", "litres_per_unit"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"sku", type text}, {"product_name", type text}, {"oil_type", type text}, {"pack", type text}, {"litres_per_unit", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,51 @@
+relationship a5a639a6-d083-5459-9588-ad53b5c110ee
+	fromColumn: Sales.'Invoice date'
+	toColumn: Date.Date
+
+relationship 4e3a2b66-4f8e-52c5-a22e-695bc21407b8
+	fromColumn: Sales.'Customer key'
+	toColumn: Customer.'Customer key'
+
+relationship 5c973df7-666c-5ec7-87f6-70b5b5e21708
+	fromColumn: Sales.'Product code'
+	toColumn: Product.'Product code'
+
+relationship 8833cd4a-735c-5b5a-a28d-73db98979e50
+	fromColumn: Orders.'Invoice date'
+	toColumn: Date.Date
+
+relationship f1cfbd49-64ea-5961-9912-8623eff94c3f
+	fromColumn: Orders.'Customer key'
+	toColumn: Customer.'Customer key'
+
+relationship 5e75b0fd-9699-5981-8546-8f355fe4d22c
+	fromColumn: Deliveries.'Received date'
+	toColumn: Date.Date
+
+relationship f6b8bf5d-25e2-5f25-ae59-7d700b03fdac
+	fromColumn: Deliveries.'Grove code'
+	toColumn: Grove.'Grove code'
+
+relationship 5eaf5f25-a576-5473-ac78-066e4e48089d
+	fromColumn: Batches.'Pressed date'
+	toColumn: Date.Date
+
+relationship 28830bd6-e206-52a9-8908-1f7ebbfb7c8e
+	fromColumn: Stock.'Counted on'
+	toColumn: Date.Date
+
+relationship 149abbcd-46ad-5e81-a868-7ef27088bc8c
+	fromColumn: 'Grove sales'.'Grove sales month'
+	toColumn: Date.Date
+
+relationship b78428cc-85c8-5489-9f53-4b5e63c27a6c
+	fromColumn: 'Grove sales'.'Grove code'
+	toColumn: Grove.'Grove code'
+
+relationship b022bb49-34c5-5752-8949-97fc0d5bc907
+	fromColumn: Forecast.'Forecast month'
+	toColumn: Date.Date
+
+relationship 0d821e06-9ba7-526d-8e3e-f2e8dcf895ee
+	fromColumn: Outlook.'Outlook month'
+	toColumn: Date.Date

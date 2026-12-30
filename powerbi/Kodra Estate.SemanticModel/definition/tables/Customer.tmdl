@@ -1,0 +1,89 @@
+/// Customers. A customer has one row per discount tier period (slowly changing dimension type 2).
+table Customer
+	lineageTag: 557385ce-b201-5e09-93af-3dc3acbc1621
+
+	column 'Customer key'
+		dataType: string
+		isHidden
+		lineageTag: 1fefe52c-051a-5648-8e3e-c65419db8bf8
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer code'
+		dataType: string
+		lineageTag: 1a5a367b-4482-5eb7-b790-f408dc3332c9
+		summarizeBy: none
+		sourceColumn: customer_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Customer
+		dataType: string
+		lineageTag: 8951c2ee-5ad5-55dc-ac42-1a81bb7db30d
+		summarizeBy: none
+		sourceColumn: customer_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Segment
+		dataType: string
+		lineageTag: 703df99c-d8b8-53db-9a98-669ea5979d3e
+		summarizeBy: none
+		sourceColumn: segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column Channel
+		dataType: string
+		lineageTag: 75742192-f8f1-5c14-904a-62e79be8b988
+		summarizeBy: none
+		sourceColumn: channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: ea376f82-971f-5f3d-b667-4dbc979096ca
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: country_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: 36ea7f05-0f3a-5ce8-bcc2-6e1559a1d894
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Far market'
+		dataType: boolean
+		lineageTag: f258662f-ee07-512f-812d-50516bf21b46
+		summarizeBy: none
+		sourceColumn: is_far_market
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Discount tier'
+		dataType: string
+		lineageTag: fc008145-bab6-5934-b39f-1d35e339ecbb
+		summarizeBy: none
+		sourceColumn: tier
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Customer = m
+		mode: import
+		source =
+				let
+				    Source = LoadMart("dim_customer"),
+				    Kept = Table.SelectColumns(Source, {"customer_key", "customer_code", "customer_name", "segment", "channel", "country_name", "region", "is_far_market", "tier"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"customer_key", type text}, {"customer_code", type text}, {"customer_name", type text}, {"segment", type text}, {"channel", type text}, {"country_name", type text}, {"region", type text}, {"is_far_market", type logical}, {"tier", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

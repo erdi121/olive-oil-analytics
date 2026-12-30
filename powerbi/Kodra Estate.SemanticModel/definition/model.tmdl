@@ -1,0 +1,28 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DataFolder","LoadMart","Date","Grove","Product","Customer","Sales","Orders","Deliveries","Batches","Stock","Grove sales","Forecast","Outlook"]
+
+ref table Measures
+ref table Date
+ref table Grove
+ref table Product
+ref table Customer
+ref table Sales
+ref table Orders
+ref table Deliveries
+ref table Batches
+ref table Stock
+ref table 'Grove sales'
+ref table Forecast
+ref table Outlook
+
+ref cultureInfo en-US

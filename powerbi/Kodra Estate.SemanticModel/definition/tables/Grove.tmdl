@@ -1,0 +1,66 @@
+/// The 16 olive groves.
+table Grove
+	lineageTag: 88b3561c-aa80-586e-8a19-e9eda1330bf0
+
+	column 'Grove code'
+		dataType: string
+		isHidden
+		lineageTag: 564546d1-2461-5477-bc65-dfe5b59a144f
+		summarizeBy: none
+		sourceColumn: grove_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Grove
+		dataType: string
+		lineageTag: cfcac764-6987-5064-be62-bd81f84e1d24
+		summarizeBy: none
+		sourceColumn: grove_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Area
+		dataType: string
+		lineageTag: 9beff9fa-ad37-5cde-960b-7b6de300fbfe
+		summarizeBy: none
+		sourceColumn: area
+
+		annotation SummarizationSetBy = Automatic
+
+	column Variety
+		dataType: string
+		lineageTag: 78fde959-bd72-513d-a2da-28d87e891b11
+		summarizeBy: none
+		sourceColumn: variety
+
+		annotation SummarizationSetBy = Automatic
+
+	column Hectares
+		dataType: double
+		isHidden
+		formatString: #,0.0
+		lineageTag: 4b2b1ae7-ac74-5633-b604-b3e6b3d502b1
+		summarizeBy: none
+		sourceColumn: hectares
+
+		annotation SummarizationSetBy = Automatic
+
+	column Irrigated
+		dataType: boolean
+		lineageTag: 65c28829-47f5-573f-a418-91954c50fb5b
+		summarizeBy: none
+		sourceColumn: is_irrigated
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Grove = m
+		mode: import
+		source =
+				let
+				    Source = LoadMart("dim_grove"),
+				    Kept = Table.SelectColumns(Source, {"grove_code", "grove_name", "area", "variety", "hectares", "is_irrigated"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"grove_code", type text}, {"grove_name", type text}, {"area", type text}, {"variety", type text}, {"hectares", type number}, {"is_irrigated", type logical}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,68 @@
+/// One row per truck of olives.
+table Deliveries
+	lineageTag: 29eefdde-9e9f-5138-b176-825d8c225dfc
+
+	column 'Delivery number'
+		dataType: string
+		lineageTag: 6d88bb0b-c6e7-56cd-b034-6cef428633d2
+		summarizeBy: none
+		sourceColumn: delivery_no
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Grove code'
+		dataType: string
+		isHidden
+		lineageTag: 0f7753bf-1e1f-5290-b0cf-d9306db7ae43
+		summarizeBy: none
+		sourceColumn: grove_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Batch number'
+		dataType: string
+		lineageTag: 093ea9f7-8b37-554c-94a6-62c15ea1f2c1
+		summarizeBy: none
+		sourceColumn: batch_no
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Received date'
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: c0807f1f-33b9-57e0-82d5-41b36641d553
+		summarizeBy: none
+		sourceColumn: received_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Net kg'
+		dataType: int64
+		isHidden
+		lineageTag: 2e55cc15-b140-5477-9820-b1339c03be85
+		summarizeBy: none
+		sourceColumn: net_kg
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Delivery hours to press'
+		dataType: double
+		isHidden
+		lineageTag: 8ff6ef07-b5c7-5bbe-823f-4381759d792a
+		summarizeBy: none
+		sourceColumn: hours_to_press
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Deliveries = m
+		mode: import
+		source =
+				let
+				    Source = LoadMart("fct_deliveries"),
+				    Kept = Table.SelectColumns(Source, {"delivery_no", "grove_code", "batch_no", "received_date", "net_kg", "hours_to_press"}),
+				    Typed = Table.TransformColumnTypes(Kept, {{"delivery_no", type text}, {"grove_code", type text}, {"batch_no", type text}, {"received_date", type date}, {"net_kg", Int64.Type}, {"hours_to_press", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
