@@ -1,0 +1,53 @@
+models:
+  - name: int_batches__graded
+    columns:
+      - name: varieties
+        description: A batch is pressed from one variety only.
+        data_tests:
+          - accepted_values:
+              arguments: {values: [1], quote: false}
+
+  - name: int_lots__costed
+    columns:
+      - name: lot_code
+        data_tests: [unique, not_null]
+      - name: oil_cost_eur_per_litre
+        data_tests: [not_null]
+
+unit_tests:
+  - name: grades_follow_the_limits
+    description: The limits themselves (0.80 and 2.00) still belong to the better grade.
+    model: int_batches__graded
+    given:
+      - input: ref('stg_production__batches')
+        rows:
+          - {batch_no: B1, started_at: 2025-10-01 08:00, oil_litres: 100}
+          - {batch_no: B2, started_at: 2025-10-01 09:00, oil_litres: 100}
+          - {batch_no: B3, started_at: 2025-10-01 10:00, oil_litres: 100}
+          - {batch_no: B4, started_at: 2025-10-01 11:00, oil_litres: 100}
+          - {batch_no: B5, started_at: 2025-09-30 11:00, oil_litres: 100}
+      - input: ref('stg_production__lab_results')
+        rows:
+          - {batch_no: B1, acidity_pct: 0.80, peroxide_meq: 9}
+          - {batch_no: B2, acidity_pct: 0.81, peroxide_meq: 9}
+          - {batch_no: B3, acidity_pct: 2.01, peroxide_meq: 9}
+          - {batch_no: B4, acidity_pct: 0.30, peroxide_meq: 21}
+      - input: ref('int_deliveries__pressed')
+        rows:
+          - {delivery_no: D1, batch_no: B1, grove_code: G01, net_kg: 3000, hours_to_press: 10}
+          - {delivery_no: D2, batch_no: B2, grove_code: G01, net_kg: 3000, hours_to_press: 10}
+          - {delivery_no: D3, batch_no: B3, grove_code: G01, net_kg: 3000, hours_to_press: 10}
+          - {delivery_no: D4, batch_no: B4, grove_code: G01, net_kg: 3000, hours_to_press: 10}
+          - {delivery_no: D5, batch_no: B5, grove_code: G01, net_kg: 1000, hours_to_press: 40}
+          - {delivery_no: D6, batch_no: B5, grove_code: G01, net_kg: 3000, hours_to_press: 20}
+          - {delivery_no: D7, batch_no: B5, grove_code: G01, net_kg: 5000, hours_to_press: null}
+      - input: ref('stg_production__groves')
+        rows:
+          - {grove_code: G01, variety: Kalinjot}
+    expect:
+      rows:
+        - {batch_no: B1, oil_grade: Extra virgin, crop_year: 2025/26, hours_to_press: 10}
+        - {batch_no: B2, oil_grade: Virgin, crop_year: 2025/26, hours_to_press: 10}
+        - {batch_no: B3, oil_grade: Lampante, crop_year: 2025/26, hours_to_press: 10}
+        - {batch_no: B4, oil_grade: Lampante, crop_year: 2025/26, hours_to_press: 10}
+        - {batch_no: B5, oil_grade: Not tested, crop_year: 2024/25, hours_to_press: 25}

@@ -1,0 +1,35 @@
+sources:
+  - name: production
+    description: CSV export of the production and traceability app.
+    schema: raw
+    tables:
+      - name: groves
+      - name: tanks
+      - name: products
+      - name: deliveries
+      - name: batches
+      - name: batch_deliveries
+      - name: lab_results
+      - name: tank_movements
+      - name: lots
+      - name: lot_blends
+      - name: shipments
+      - name: stock_counts
+
+  - name: accounting
+    description: Monthly CSV exports of the accounting program. The layout changed in July 2025.
+    schema: raw
+    tables:
+      - name: sales_until_june_2025
+      - name: sales_from_july_2025
+      - name: freight
+
+  - name: reference
+    description: Master data kept in spreadsheets.
+    schema: raw
+    tables:
+      - name: customers
+      - name: customer_tiers
+      - name: price_list
+      - name: oil_costs
+      - name: fx_rates

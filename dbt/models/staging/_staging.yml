@@ -1,0 +1,84 @@
+models:
+  - name: stg_accounting__sales_lines
+    description: >
+      One row per invoice line from both export layouts. Repeated lines and test invoices are
+      removed, countries and product codes are standardised.
+    columns:
+      - name: sales_line_id
+        data_tests: [unique, not_null]
+      - name: country_code
+        description: Fails when an export contains a spelling that is not in the mapping table yet.
+        data_tests: [not_null]
+      - name: sku
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_production__products'), field: sku}
+      - name: customer_code
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_reference__customers'), field: customer_code}
+      - name: currency
+        data_tests:
+          - accepted_values:
+              arguments: {values: ["ALL", "EUR", "USD"]}
+
+  - name: stg_production__deliveries
+    columns:
+      - name: delivery_no
+        data_tests: [unique, not_null]
+      - name: net_kg
+        data_tests:
+          - in_range:
+              arguments: {minimum: 500, maximum: 9000}
+
+  - name: stg_production__lab_results
+    columns:
+      - name: batch_no
+        data_tests: [unique, not_null]
+      - name: acidity_pct
+        data_tests:
+          - in_range:
+              arguments: {minimum: 0.05, maximum: 8}
+
+  - name: stg_reference__price_list
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [sku, valid_from]}
+
+unit_tests:
+  - name: both_export_layouts_end_up_the_same
+    description: The same sale must look the same, whichever version of the program exported it.
+    model: stg_accounting__sales_lines
+    given:
+      - input: ref('base_accounting__sales_until_june_2025')
+        rows:
+          - {invoice_no: F-1, line_no: 1, invoice_date: 2025-06-30, customer_code: C001, country_text: "Gjermani", product_text: "EV-500", units_ordered: 12, units: 12, unit_price: 5.50, discount_pct: 0, net_amount: 66.00, currency: EUR, _source_file: sales_2025-06.csv}
+      - input: ref('base_accounting__sales_from_july_2025')
+        rows:
+          - {invoice_no: F-2, line_no: 1, invoice_date: 2025-07-01, customer_code: C001, country_text: " GERMANY", product_text: " ev 500 ", units_ordered: 12, units: 12, unit_price: 5.50, discount_pct: 0, net_amount: 66.00, currency: EUR, _source_file: sales_2025-07.csv}
+      - input: ref('country_spellings')
+        rows:
+          - {spelling: gjermani, country_code: DE}
+          - {spelling: germany, country_code: DE}
+    expect:
+      rows:
+        - {invoice_no: F-1, country_code: DE, sku: EV-500, net_amount: 66.00}
+        - {invoice_no: F-2, country_code: DE, sku: EV-500, net_amount: 66.00}
+
+  - name: repeated_and_test_invoices_are_removed
+    model: stg_accounting__sales_lines
+    given:
+      - input: ref('base_accounting__sales_until_june_2025')
+        rows:
+          - {invoice_no: F-1, line_no: 1, invoice_date: 2024-02-29, customer_code: C001, country_text: AL, product_text: EV-500, units: 12, _source_file: sales_2024-02.csv}
+          - {invoice_no: F-1, line_no: 1, invoice_date: 2024-02-29, customer_code: C001, country_text: AL, product_text: EV-500, units: 10, _source_file: sales_2024-03.csv}
+          - {invoice_no: TEST-2405, line_no: 1, invoice_date: 2024-05-01, customer_code: TEST, country_text: AL, product_text: EV-500, units: 1, _source_file: sales_2024-05.csv}
+      - input: ref('base_accounting__sales_from_july_2025')
+        rows: []
+      - input: ref('country_spellings')
+        rows:
+          - {spelling: al, country_code: AL}
+    expect:
+      rows:
+        - {invoice_no: F-1, line_no: 1, units: 10, _source_file: sales_2024-03.csv}
